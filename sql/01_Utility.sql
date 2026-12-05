@@ -36,7 +36,10 @@ BEGIN
     END
     ELSE
     BEGIN
-        DECLARE @delta DECIMAL(38,12)=@b*@b - CONVERT(DECIMAL(38,12),@a*@c)*4;
+        -- Giữ đúng 12 chữ số thập phân khi tính delta, tránh làm tròn về 0.
+        DECLARE @ac DECIMAL(36,12)=@a*@c;
+        DECLARE @fourAC DECIMAL(37,12)=@ac*CONVERT(DECIMAL(1,0),4);
+        DECLARE @delta DECIMAL(38,12)=@b*@b-@fourAC;
         IF @delta<0 INSERT @KQ VALUES(N'Vô nghiệm thực',NULL,NULL);
         ELSE IF @delta=0 INSERT @KQ VALUES(N'Nghiệm kép',-CONVERT(FLOAT,@b)/(2*@a),-CONVERT(FLOAT,@b)/(2*@a));
         ELSE INSERT @KQ VALUES(N'Hai nghiệm phân biệt',
