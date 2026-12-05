@@ -10,7 +10,7 @@ BEGIN
     CREATE TABLE TacGia(MaSach INT REFERENCES DauSach,TenTacGia NVARCHAR(100),PRIMARY KEY(MaSach,TenTacGia));
     CREATE TABLE CuonSach(MaSach INT NOT NULL REFERENCES DauSach,MaCuon INT PRIMARY KEY,ViTri NVARCHAR(30));
     CREATE TABLE DocGia(MaDG INT PRIMARY KEY,TenDG NVARCHAR(100),DiaChi NVARCHAR(150),SoDT VARCHAR(15));
-    CREATE TABLE Muon(MaCuon INT REFERENCES CuonSach,MaDG INT REFERENCES DocGia,NgayMuon DATE,NgayTra DATE NULL CHECK(NgayTra>=NgayMuon),PRIMARY KEY(MaCuon,MaDG,NgayMuon));
+    CREATE TABLE Muon(MaCuon INT REFERENCES CuonSach,MaDG INT REFERENCES DocGia,NgayMuon DATE,NgayTra DATE NULL,CHECK(NgayTra>=NgayMuon),PRIMARY KEY(MaCuon,MaDG,NgayMuon));
     INSERT NXB VALUES(1,N'NXB A',N'TP HCM','0900000011'),(2,N'NXB B',N'Hà Nội','0900000012'),(3,N'NXB C',N'Đà Nẵng','0900000013');
     INSERT DauSach VALUES(1,N'Ông già và biển cả',1),(2,N'Sách đồng tác giả',1),(3,N'Sách khác',2);
     INSERT TacGia VALUES(1,N'Hemingway'),(2,N'Hemingway'),(2,N'Tác giả B'),(3,N'Tác giả C');
