@@ -9,7 +9,7 @@ Phạm vi source: bài 1–10 và các câu nhỏ. Không sử dụng tên máy 
 1. Cài SQL Server 2016 SP1 trở lên (khuyến nghị SQL Server 2019/2022), SSMS, Visual Studio 2022 với workload **.NET desktop development** và .NET Framework 4.8 targeting pack.
 2. Mở SSMS, kết nối đúng server bằng Windows Authentication.
 3. Mở lần lượt từng file SQL từ 01 đến 06 trong thư mục sql, nhấn F5 cho mỗi file. Mỗi script tạo CSDL riêng nếu chưa có, tạo schema và dữ liệu mẫu nếu chưa có bảng, rồi tạo/cập nhật hàm, thủ tục, trigger. Không tự DROP CSDL. Nên chạy trên môi trường bài tập riêng, dữ liệu mẫu mới.
-4. Chạy sql/90_Verify.sql để đối chiếu kết quả và điều kiện biên. Xem cả Results và Messages. Nếu báo lỗi, dừng và kiểm tra trước khi mở UI.
+4. Chạy sql/07_TestData.sql để bổ sung fixture vấn đáp; sau đó chạy sql/90_Verify.sql để đối chiếu kết quả và điều kiện biên. Xem cả Results và Messages. Nếu báo lỗi, dừng và kiểm tra trước khi mở UI.
 5. Mở DBMSFinal.sln trong Visual Studio, Build Solution rồi F5.
 6. Nhập tên server y như SSMS: ví dụ localhost hoặc .\\SQLEXPRESS (chỉ là ví dụ). Bấm Kết nối CSDL. Trong mỗi bài, bấm Kết nối CSDL của bài đó trước khi chọn câu nhỏ.
 7. Mỗi form con có tham số mẫu, nút Thực hiện, DataGridView và ô thông báo SQL. C# chỉ gửi tham số bằng SqlParameter và hiển thị kết quả. Không tạo lại hàm khi bấm nút.
@@ -51,6 +51,8 @@ Phạm vi source: bài 1–10 và các câu nhỏ. Không sử dụng tên máy 
 - DBMSFinal.csproj: .NET Framework 4.8, System.Data.SqlClient.
 
 ## Kiểm thử / nộp bài
+
+sql/07_TestData.sql bổ sung dữ liệu biên, chạy lại không nhân bản; nên chạy lại trước ngày vấn đáp để làm mới các ngày hạn dành riêng cho fixture. Xem docs/HuongDanVanDap.md để tra mã.
 
 sql/90_Verify.sql chứa assertions dựa trên dữ liệu mẫu mới, cùng các kết quả cần xem thủ công.
 Kiểm tra trên SQL Server thật và Windows trước khi nộp; chưa tuyên bố build hoặc kiểm thử end-to-end thành công chỉ vì source đã được viết.

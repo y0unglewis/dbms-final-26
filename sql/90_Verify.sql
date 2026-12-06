@@ -1,4 +1,4 @@
--- Chạy SAU 01–06 trên CSDL mẫu mới. THROW làm sqlcmd -b trả mã lỗi.
+-- Chạy SAU 01–07 trên CSDL mẫu mới. THROW làm sqlcmd -b trả mã lỗi.
 -- Các test chỉ đọc hoặc rollback; không thay đổi dữ liệu mẫu.
 USE DBMS26_Utility;
 GO
@@ -28,10 +28,10 @@ INSERT @books EXEC dbo.sp_ThongtinDausach 'ISBN01';
 IF NOT EXISTS(SELECT 1 FROM @books WHERE SoLuongChuaMuon=1) THROW 52004,'4b one available',1;
 DECLARE @readers TABLE(ma_DocGia INT,ho NVARCHAR(30),tenlot NVARCHAR(40),ten NVARCHAR(30),ngaysinh DATE,sonha NVARCHAR(20),duong NVARCHAR(80),quan NVARCHAR(50),dienthoai VARCHAR(15),han_sd DATE);
 INSERT @readers EXEC dbo.sp_ThongtinNguoilonDangmuon;
-IF (SELECT COUNT(*) FROM @readers)<>2 THROW 52004,'4c',1;
+IF (SELECT COUNT(*) FROM @readers)<>9 OR EXISTS(SELECT 1 FROM @readers WHERE ma_DocGia IN (4,110)) THROW 52004,'4c',1;
 DELETE @readers;
 INSERT @readers EXEC dbo.sp_ThongtinNguoilonQuahan;
-IF (SELECT COUNT(*) FROM @readers)<>1 OR NOT EXISTS(SELECT 1 FROM @readers WHERE ma_DocGia=1) THROW 52004,'4d',1;
+IF (SELECT COUNT(*) FROM @readers WHERE ma_DocGia BETWEEN 101 AND 107)<>3 OR EXISTS(SELECT 1 FROM @readers WHERE ma_DocGia BETWEEN 101 AND 104) OR (SELECT COUNT(*) FROM @readers WHERE ma_DocGia BETWEEN 105 AND 107)<>3 THROW 52004,'4d',1;
 EXEC dbo.sp_DocGiaCoTreEmMuon; -- kỳ vọng người lớn 1 và trẻ 3
 PRINT 'PASS 4 (4a/4e review output)';
 GO
@@ -54,10 +54,10 @@ PRINT 'PASS 5 (PRINT review output)';
 GO
 USE DBMS26_ThongKeThuVien;
 GO
-IF (SELECT COUNT(*) FROM dbo.fn_6a())<>199 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6a() WHERE MaSach=2 AND SoTacGia=2) THROW 52006,'6a',1;
-IF (SELECT COUNT(*) FROM dbo.fn_6b())<>1 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6b() WHERE MaDG=1 AND SoCuon=5) THROW 52006,'6b',1;
+IF (SELECT COUNT(*) FROM dbo.fn_6a())<>300 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6a() WHERE MaSach=2 AND SoTacGia=2) THROW 52006,'6a',1;
+IF (SELECT COUNT(*) FROM dbo.fn_6b())<>2 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6b() WHERE MaDG=1 AND SoCuon=5) THROW 52006,'6b',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_6c() WHERE MaNXB=1 AND SoDauSach=100) OR NOT EXISTS(SELECT 1 FROM dbo.fn_6c() WHERE MaNXB=3 AND SoDauSach=0) THROW 52006,'6c',1;
-IF (SELECT COUNT(*) FROM dbo.fn_6d())<>1 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6d() WHERE MaNXB=1) THROW 52006,'6d',1;
+IF (SELECT COUNT(*) FROM dbo.fn_6d())<>2 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6d() WHERE MaNXB=1) THROW 52006,'6d',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_6e() WHERE MaNXB=1 AND SoTacGia=2) THROW 52006,'6e',1;
 IF (SELECT COUNT(*) FROM dbo.fn_6f())<>2 OR NOT EXISTS(SELECT 1 FROM dbo.fn_6f() WHERE MaSach=2 AND SoTacGia=2) THROW 52006,'6f',1;
 PRINT 'PASS 6';
@@ -71,16 +71,16 @@ IF EXISTS(SELECT 1 FROM (VALUES(0,0),(29,0),(30,500),(60,500),(61,1000),(99,1000
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_75() WHERE MAPHG='5' AND TongSoDuAn=2) THROW 52007,'7.5',1;
 IF EXISTS(SELECT * FROM dbo.fn_76_Inline() EXCEPT SELECT * FROM dbo.fn_76_Multi()) OR EXISTS(SELECT * FROM dbo.fn_76_Multi() EXCEPT SELECT * FROM dbo.fn_76_Inline()) THROW 52007,'7.6 mismatch',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_76_Inline() WHERE MaNV='001' AND NguoiThan=2 AND TongLuongTB=33333.33) THROW 52007,'7.6',1;
-IF (SELECT COUNT(*) FROM dbo.fn_81())<>2 THROW 52008,'8.1',1;
+IF (SELECT COUNT(*) FROM dbo.fn_81())<>3 THROW 52008,'8.1',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_82() WHERE MAPHG='5' AND SoNhanVien=2) THROW 52008,'8.2',1;
-IF (SELECT COUNT(*) FROM dbo.fn_83())<>1 OR NOT EXISTS(SELECT 1 FROM dbo.fn_83() WHERE MAPHG='5' AND SoNhanVien=3) THROW 52008,'8.3',1;
+IF (SELECT COUNT(*) FROM dbo.fn_83())<>2 OR NOT EXISTS(SELECT 1 FROM dbo.fn_83() WHERE MAPHG='5' AND SoNhanVien=3) THROW 52008,'8.3',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_84() WHERE MAPHG='5' AND SoNhanVienNam=2) THROW 52008,'8.4',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_85() WHERE MADA='04' AND SoNhanVienPhong5=0) THROW 52008,'8.5',1;
 PRINT 'PASS 7-8';
 GO
 USE DBMS26_Gara;
 GO
-IF (SELECT COUNT(*) FROM dbo.fn_91())<>3 OR EXISTS(SELECT 1 FROM dbo.fn_91() WHERE MaTho=1) THROW 52009,'9.1',1;
+IF (SELECT COUNT(*) FROM dbo.fn_91())<>5 OR EXISTS(SELECT 1 FROM dbo.fn_91() WHERE MaTho=1) THROW 52009,'9.1',1;
 IF (SELECT COUNT(*) FROM dbo.fn_92())<>2 OR NOT EXISTS(SELECT 1 FROM dbo.fn_92() WHERE SoHD=1 AND ConThieu=150) THROW 52009,'9.2',1;
 IF (SELECT COUNT(*) FROM dbo.fn_93())<>1 OR NOT EXISTS(SELECT 1 FROM dbo.fn_93() WHERE SoHD=1) THROW 52009,'9.3',1;
 IF (SELECT COUNT(*) FROM dbo.fn_94())<>3 THROW 52009,'9.4 ties',1;
@@ -125,12 +125,82 @@ IF @Rejected=0 THROW 52010,'10.1c',1;
 EXEC dbo.demo_101 'a',1;
 EXEC dbo.demo_101 'b',1;
 EXEC dbo.demo_101 'c',1;
-IF (SELECT COUNT(*) FROM dbo.fn_102a())<>2 THROW 52010,'10.2a',1;
-IF (SELECT COUNT(*) FROM dbo.fn_102b())<>3 THROW 52010,'10.2b',1;
-IF (SELECT COUNT(*) FROM dbo.fn_102c())<>2 THROW 52010,'10.2c',1;
+IF (SELECT COUNT(*) FROM dbo.fn_102a())<>3 THROW 52010,'10.2a',1;
+IF (SELECT COUNT(*) FROM dbo.fn_102b())<>4 THROW 52010,'10.2b',1;
+IF (SELECT COUNT(*) FROM dbo.fn_102c())<>3 THROW 52010,'10.2c',1;
 IF (SELECT COUNT(*) FROM dbo.fn_102d())<>1 THROW 52010,'10.2d',1;
 IF NOT EXISTS(SELECT 1 FROM dbo.fn_102e() WHERE MAGV='GV01' AND MonCoiThi='TOAN') THROW 52010,'10.2e',1;
 PRINT 'PASS 10';
 GO
 PRINT 'ALL SQL ASSERTIONS PASSED';
+GO
+
+-- Bổ sung assertions theo mã cố định của fixture vấn đáp.
+USE DBMS26_Utility;
+GO
+IF EXISTS(SELECT 1 FROM dbo.fn_Fibonacci(-1)) OR EXISTS(SELECT 1 FROM dbo.fn_Fibonacci(NULL)) OR (SELECT COUNT(*) FROM dbo.fn_Fibonacci(1))<>1 OR (SELECT COUNT(*) FROM dbo.fn_Fibonacci(2))<>2 THROW 52101,'Fibonacci additional boundaries',1;
+IF dbo.fn_TinhTuoi(YEAR(GETDATE()))<>0 OR dbo.fn_TinhTuoi(-1) IS NOT NULL OR dbo.fn_TinhTuoi(NULL) IS NOT NULL THROW 52103,'Age additional boundaries',1;
+GO
+USE DBMS26_ThuVien;
+GO
+DECLARE @pairs TABLE(ma_DocGia INT,ho NVARCHAR(30),tenlot NVARCHAR(40),ten NVARCHAR(30),ngaysinh DATE,sonha NVARCHAR(20),duong NVARCHAR(80),quan NVARCHAR(50),dienthoai VARCHAR(15),han_sd DATE,MaTreEm INT,TenTreEm NVARCHAR(30));
+INSERT @pairs EXEC dbo.sp_DocGiaCoTreEmMuon;
+IF (SELECT COUNT(*) FROM @pairs)<>2 OR NOT EXISTS(SELECT 1 FROM @pairs WHERE ma_DocGia=101 AND MaTreEm=108) OR EXISTS(SELECT 1 FROM @pairs WHERE ma_DocGia IN (102,110)) THROW 52104,'4e both vs one borrowing',1;
+DECLARE @books TABLE(isbn VARCHAR(20),ma_tuasach INT,ngonngu NVARCHAR(30),bia NVARCHAR(30),trangthai VARCHAR(3),tuasach NVARCHAR(150),tacgia NVARCHAR(100),tomtat NVARCHAR(500),SoLuongChuaMuon INT);
+INSERT @books EXEC dbo.sp_ThongtinDausach 'TEST102';
+IF NOT EXISTS(SELECT 1 FROM @books WHERE SoLuongChuaMuon=0) THROW 52104,'4b no physical copy',1;
+DELETE @books;
+INSERT @books EXEC dbo.sp_ThongtinDausach 'TEST103';
+IF NOT EXISTS(SELECT 1 FROM @books WHERE SoLuongChuaMuon=3) THROW 52104,'4b all copies available',1;
+BEGIN TRAN;
+UPDATE Cuonsach SET tinhtrang='no' WHERE isbn='TEST103' AND ma_cuonsach=1;
+IF NOT EXISTS(SELECT 1 FROM Dausach WHERE isbn='TEST103' AND trangthai='yes') THROW 52105,'5c one borrowed, others available',1;
+UPDATE Cuonsach SET tinhtrang='no' WHERE isbn='TEST103';
+IF NOT EXISTS(SELECT 1 FROM Dausach WHERE isbn='TEST103' AND trangthai='no') THROW 52105,'5c none available',1;
+UPDATE Cuonsach SET tinhtrang='yes' WHERE isbn='TEST103' AND ma_cuonsach=1;
+IF NOT EXISTS(SELECT 1 FROM Dausach WHERE isbn='TEST103' AND trangthai='yes') THROW 52105,'5c restored availability',1;
+ROLLBACK;
+GO
+USE DBMS26_ThongKeThuVien;
+GO
+IF NOT EXISTS(SELECT 1 FROM dbo.fn_6c() WHERE MaNXB=2 AND SoDauSach=99) OR NOT EXISTS(SELECT 1 FROM dbo.fn_6c() WHERE MaNXB=4 AND SoDauSach=101) OR NOT EXISTS(SELECT 1 FROM dbo.fn_6d() WHERE MaNXB=4) OR EXISTS(SELECT 1 FROM dbo.fn_6d() WHERE MaNXB IN (2,3)) THROW 52106,'NXB threshold',1;
+IF NOT EXISTS(SELECT 1 FROM dbo.fn_6b() WHERE MaDG=12 AND SoCuon=6) OR EXISTS(SELECT 1 FROM dbo.fn_6b() WHERE MaDG IN (11,13)) THROW 52106,'Readers 4/6/repeated',1;
+IF NOT EXISTS(SELECT 1 FROM dbo.fn_6e() WHERE MaNXB=4 AND SoTacGia=3) OR EXISTS(SELECT 1 FROM dbo.fn_6f() WHERE MaSach=201) THROW 52106,'Authors distinct and different reader',1;
+GO
+USE DBMS26_DeAn;
+GO
+IF EXISTS(SELECT 1 FROM (VALUES('101',0),('102',0),('103',500),('104',500),('105',1000),('106',1000),('107',1200),('108',1600),('109',1600),('110',1000),('111',1200)) v(id,tien) OUTER APPLY(SELECT SUM(THOIGIAN) AS Gio FROM PHANCONG p WHERE p.MANVIEN=v.id) a WHERE dbo.fn_74(COALESCE(a.Gio,0))<>v.tien) THROW 52107,'Bonus by employee boundary',1;
+IF EXISTS(SELECT 1 FROM dbo.fn_81() WHERE MADA IN ('11','12')) OR NOT EXISTS(SELECT 1 FROM dbo.fn_81() WHERE MADA='13' AND SoNhanVien=7) THROW 52108,'Project count boundary',1;
+IF EXISTS(SELECT 1 FROM dbo.fn_82() WHERE MAPHG='6') OR NOT EXISTS(SELECT 1 FROM dbo.fn_82() WHERE MAPHG='9' AND SoNhanVien=0) THROW 52108,'Department count and zero qualifying',1;
+IF EXISTS(SELECT 1 FROM dbo.fn_83() WHERE MAPHG='7') OR NOT EXISTS(SELECT 1 FROM dbo.fn_84() WHERE MAPHG='8' AND SoNhanVienNam=0) THROW 52108,'Average threshold and no men',1;
+GO
+USE DBMS26_Gara;
+GO
+IF EXISTS(SELECT 1 FROM dbo.fn_92() WHERE SoHD IN (5,6,7)) OR NOT EXISTS(SELECT 1 FROM dbo.fn_91() WHERE MaTho=5) OR EXISTS(SELECT 1 FROM dbo.fn_91() WHERE MaTho=7) THROW 52109,'Gara payment and active contract',1;
+GO
+USE DBMS26_Thi;
+GO
+IF NOT EXISTS(SELECT 1 FROM dbo.fn_102a() WHERE MAGV='GV06') OR EXISTS(SELECT 1 FROM dbo.fn_102a() WHERE MAGV='GV07') OR NOT EXISTS(SELECT 1 FROM dbo.fn_102b() WHERE MAGV='GV06') OR NOT EXISTS(SELECT 1 FROM dbo.fn_102c() WHERE MAGV='GV07') THROW 52110,'Exam boundaries',1;
+DECLARE @Rejected BIT=0;
+BEGIN TRY
+    UPDATE GV SET MAMH='T29' WHERE MAGV='GV06';
+END TRY BEGIN CATCH
+    IF ERROR_NUMBER()=51031 SET @Rejected=1; ELSE THROW;
+END CATCH;
+IF @Rejected=0 THROW 52110,'Update teacher restriction',1;
+SET @Rejected=0;
+BEGIN TRY
+    UPDATE MHOC SET SOTIET=45 WHERE MAMH='T44';
+END TRY BEGIN CATCH
+    IF ERROR_NUMBER()=51032 SET @Rejected=1; ELSE THROW;
+END CATCH;
+IF @Rejected=0 THROW 52110,'Update subject restriction',1;
+SET @Rejected=0;
+BEGIN TRY
+    UPDATE BUOITHI SET TGTHI=120 WHERE MAMH='T46';
+END TRY BEGIN CATCH
+    IF ERROR_NUMBER()=51032 SET @Rejected=1; ELSE THROW;
+END CATCH;
+IF @Rejected=0 THROW 52110,'Update exam duration restriction',1;
+PRINT 'ALL EXTRA FIXTURE ASSERTIONS PASSED';
 GO
