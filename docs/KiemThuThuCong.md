@@ -1,6 +1,6 @@
 # Checklist chạy thực tế
 
-Chạy SQL 01–07, rồi 90_Verify.sql trên dữ liệu mẫu mới. Kết quả kỳ vọng (không phải log thực thi):
+Chạy SQL 01–06, sql/BaiTap/Bai01–Bai10, 07_TestData.sql, rồi 90_Verify.sql trên dữ liệu mẫu mới. Kết quả kỳ vọng (không phải log thực thi):
 
 | Mục | Dữ liệu | Kỳ vọng |
 |---|---|---|
