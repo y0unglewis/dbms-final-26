@@ -1,4 +1,4 @@
--- Chạy SAU 01–07 trên CSDL mẫu mới. THROW làm sqlcmd -b trả mã lỗi.
+-- Chạy SAU 01–06, BaiTap/Bai01–Bai10 và 07 trên CSDL mẫu mới. THROW làm sqlcmd -b trả mã lỗi.
 -- Các test chỉ đọc hoặc rollback; không thay đổi dữ liệu mẫu.
 USE DBMS26_Utility;
 GO

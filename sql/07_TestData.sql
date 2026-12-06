@@ -1,4 +1,4 @@
--- Bổ sung dữ liệu vấn đáp. Chạy sau 01–06. Không DROP/DELETE dữ liệu cũ.
+-- Bổ sung dữ liệu vấn đáp. Chạy sau 01–06 và BaiTap/Bai01–Bai10. Không DROP/DELETE dữ liệu cũ.
 -- Mã 101+ (và các mã riêng ghi trong hướng dẫn) dành cho fixture.
 -- Mỗi database có transaction riêng; chạy lại không nhân bản fixture.
 USE DBMS26_ThuVien;

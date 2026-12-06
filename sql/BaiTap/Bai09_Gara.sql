@@ -1,0 +1,58 @@
+-- Bài 9 — Gara
+-- Chạy script tạo CSDL tương ứng trước nếu chưa có.
+USE DBMS26_Gara;
+GO
+CREATE OR ALTER TRIGGER dbo.tg_NhomTruong ON dbo.THO AFTER INSERT,UPDATE
+AS
+BEGIN
+    IF EXISTS(SELECT Nhom FROM THO GROUP BY Nhom HAVING MIN(NhomTruong)<>MAX(NhomTruong))
+        THROW 51021,N'Mỗi nhóm chỉ có một nhóm trưởng',1;
+END;
+GO
+CREATE OR ALTER TRIGGER dbo.tg_TriGiaChiTiet ON dbo.CHITIET_HD AFTER INSERT,UPDATE,DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE h SET TriGiaHD=COALESCE((SELECT SUM(c.TriGiaCV) FROM CHITIET_HD c WHERE c.SoHD=h.SoHD),0)
+    FROM HOPDONG h WHERE h.SoHD IN (SELECT SoHD FROM inserted UNION SELECT SoHD FROM deleted);
+END;
+GO
+CREATE OR ALTER TRIGGER dbo.tg_KiemTraHopDong ON dbo.HOPDONG AFTER INSERT,UPDATE
+AS
+BEGIN
+    IF EXISTS(SELECT 1 FROM inserted i WHERE i.TriGiaHD<>COALESCE((SELECT SUM(c.TriGiaCV) FROM CHITIET_HD c WHERE c.SoHD=i.SoHD),0))
+       THROW 51022,N'Trị giá hợp đồng phải bằng tổng trị giá công việc',1;
+    IF EXISTS(SELECT 1 FROM inserted i JOIN PHIEUTHU p ON p.SoHD=i.SoHD WHERE p.NgaylapPT<i.NgayHD)
+       THROW 51023,N'Ngày lập phiếu thu không được trước ngày hợp đồng',1;
+END;
+GO
+CREATE OR ALTER TRIGGER dbo.tg_KiemTraPhieuThu ON dbo.PHIEUTHU AFTER INSERT,UPDATE
+AS
+BEGIN
+    IF EXISTS(SELECT 1 FROM inserted p JOIN HOPDONG h ON p.SoHD=h.SoHD WHERE p.NgaylapPT<h.NgayHD)
+       THROW 51023,N'Ngày lập phiếu thu không được trước ngày hợp đồng',1;
+END;
+GO
+CREATE OR ALTER FUNCTION dbo.fn_91() RETURNS TABLE AS RETURN
+(SELECT t.* FROM THO t WHERE NOT EXISTS(SELECT 1 FROM CHITIET_HD c JOIN HOPDONG h ON c.SoHD=h.SoHD WHERE c.MaTho=t.MaTho AND h.NgayNgThu IS NULL));
+GO
+CREATE OR ALTER FUNCTION dbo.fn_92() RETURNS TABLE AS RETURN
+(SELECT h.*,COALESCE(p.DaThu,0) AS DaThu,h.TriGiaHD-COALESCE(p.DaThu,0) AS ConThieu FROM HOPDONG h LEFT JOIN (SELECT SoHD,SUM(SoTienThu) AS DaThu FROM PHIEUTHU GROUP BY SoHD) p ON h.SoHD=p.SoHD WHERE h.NgayNgThu IS NOT NULL AND COALESCE(p.DaThu,0)<h.TriGiaHD);
+GO
+CREATE OR ALTER FUNCTION dbo.fn_93() RETURNS TABLE AS RETURN
+(SELECT * FROM HOPDONG WHERE NgayGiaoDK<'20021231');
+GO
+CREATE OR ALTER FUNCTION dbo.fn_94() RETURNS TABLE AS RETURN
+(SELECT TOP 1 WITH TIES t.MaTho,t.TenTho,COUNT(*) AS SoCongViec FROM THO t JOIN CHITIET_HD c ON c.MaTho=t.MaTho GROUP BY t.MaTho,t.TenTho ORDER BY COUNT(*) DESC);
+GO
+CREATE OR ALTER FUNCTION dbo.fn_95() RETURNS TABLE AS RETURN
+(SELECT TOP 1 WITH TIES t.MaTho,t.TenTho,SUM(c.TriGiaCV) AS TongTriGia FROM THO t JOIN CHITIET_HD c ON c.MaTho=t.MaTho GROUP BY t.MaTho,t.TenTho ORDER BY SUM(c.TriGiaCV) DESC);
+GO
+
+/* LỜI GỌI KIỂM TRA — bỏ comment hoặc bôi đen các câu lệnh bên dưới rồi Execute.
+SELECT * FROM dbo.fn_91();
+SELECT * FROM dbo.fn_92();
+SELECT * FROM dbo.fn_93();
+SELECT * FROM dbo.fn_94();
+SELECT * FROM dbo.fn_95();
+*/

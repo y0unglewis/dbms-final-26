@@ -38,7 +38,7 @@ jobs:
           done
           test "$ready" = 1
           docker cp sql dbms-test:/tmp/dbms
-          for script in sql/*.sql; do
+          for script in sql/0[1-6]_*.sql sql/BaiTap/*.sql sql/07_TestData.sql sql/90_Verify.sql; do
             echo "Running $script"
-            sql -i "/tmp/dbms/$(basename "$script")"
+            sql -i "/tmp/dbms/${script#sql/}"
           done

@@ -1,6 +1,6 @@
 # Dữ liệu vấn đáp — đợt 2
 
-Chạy 01–06, 07_TestData.sql, rồi 90_Verify.sql. Nếu đã chạy 01–06 thì chỉ cần chạy 07 và 90. Dữ liệu hoàn toàn giả lập. Không xóa CSDL. Các mã mới dành riêng cho fixture; không dùng chúng để nhập dữ liệu khác. Chạy lại 07 trước khi vấn đáp để làm mới ngày quá hạn của mã 101–109. Các dữ liệu thời gian cũ vẫn có thể thay đổi kết quả theo ngày.
+Chạy 01–06, sql/BaiTap/Bai01–Bai10, 07_TestData.sql, rồi 90_Verify.sql. Nếu đã cài và kiểm thử bản cũ thì không cần tạo lại CSDL; có thể chạy lại 07 và 90 để kiểm tra. Dữ liệu hoàn toàn giả lập. Không xóa CSDL. Các mã mới dành riêng cho fixture; không dùng chúng để nhập dữ liệu khác. Chạy lại 07 trước khi vấn đáp để làm mới ngày quá hạn của mã 101–109. Các dữ liệu thời gian cũ vẫn có thể thay đổi kết quả theo ngày.
 
 | Bài | Tham số/dữ liệu | Kỳ vọng |
 |---|---|---|
